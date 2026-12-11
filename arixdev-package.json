@@ -1,19 +1,27 @@
 {
-  "name": "create-to-do-list-app",
+  "name": "nexus-enterprise-os",
   "version": "1.0.0",
-  "description": "create to do list app",
+  "description": "# MASTER DEVELOPMENT PROMPT — NEXUS ENTERPRISE OS\n\n## 1. PROJECT IDENTITY\n\nBuild a production-grade enterprise SaaS application called **NEXUS — Enterprise Intelligence & Operations Platform**.\n\nTagli",
   "files": [
     {
       "path": "app.js",
-      "bytes": 9177
+      "bytes": 29553
     },
     {
       "path": "index.html",
-      "bytes": 4047
+      "bytes": 4804
     },
     {
       "path": "styles.css",
-      "bytes": 10187
+      "bytes": 19940
+    },
+    {
+      "path": "package.json",
+      "bytes": 496
+    },
+    {
+      "path": "api/index.js",
+      "bytes": 12914
     }
   ]
 }

@@ -1,83 +1,97 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arix Coder Task Manager</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS — Enterprise Intelligence & Operations Platform</title>
+    <!-- Tailwind CSS CDN with custom config and typography/forms plugins -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#030712',
+                            900: '#0b0f19',
+                            850: '#111827',
+                            800: '#1f2937',
+                            750: '#374151',
+                            700: '#4b5563'
+                        },
+                        electric: {
+                            DEFAULT: '#3b82f6',
+                            hover: '#2563eb',
+                            light: '#60a5fa'
+                        },
+                        violet: {
+                            DEFAULT: '#8b5cf6',
+                            hover: '#7c3aed'
+                        },
+                        cyan: {
+                            DEFAULT: '#06b6d4',
+                            hover: '#0891b2'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons & Inter Font & Chart.js -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="app-background">
-    <div class="glow-orb glow-orb-1"></div>
-    <div class="glow-orb glow-orb-2"></div>
-  </div>
+<body class="bg-navy-950 text-gray-100 font-sans antialiased selection:bg-electric/30 selection:text-electric-light overflow-hidden">
 
-  <main id="todo-app" class="todo-container">
-    <header class="app-header">
-      <div class="header-badge">
-        <svg class="badge-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-        <span>Arix Coder Workspace</span>
-      </div>
-      <h1>Task Manager</h1>
-      <p class="subtitle">Organize your workflow with absolute clarity.</p>
-    </header>
+    <!-- APP ROOT CONTAINER -->
+    <div id="app-root" class="flex h-screen w-screen overflow-hidden bg-navy-950">
+        <!-- Rendered via JS application router & component state -->
+    </div>
 
-    <section class="card input-card">
-      <form id="todo-form" class="todo-form" autocomplete="off">
-        <div class="input-wrapper">
-          <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          <input 
-            type="text" 
-            id="todo-input" 
-            placeholder="What needs to be done today?" 
-            aria-label="New task description"
-            maxlength="250"
-            required
-          >
+    <!-- COMMAND PALETTE MODAL -->
+    <div id="command-palette-modal" class="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/70 backdrop-blur-sm hidden">
+        <div class="bg-navy-900 border border-navy-700/60 rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden transform transition-all">
+            <div class="flex items-center px-4 py-3 border-b border-navy-800">
+                <i data-lucide="search" class="w-5 h-5 text-gray-400 mr-3"></i>
+                <input type="text" id="command-input" placeholder="Type a command, jump to module, or search records (e.g. 'Go to CRM', 'New Invoice')..." class="w-full bg-transparent text-gray-100 placeholder-gray-500 text-sm focus:outline-none">
+                <span class="text-xs font-mono bg-navy-800 px-2 py-1 rounded text-gray-400 border border-navy-700">ESC</span>
+            </div>
+            <div id="command-results" class="max-h-96 overflow-y-auto p-2 space-y-1">
+                <!-- Dynamically populated command options -->
+            </div>
+            <div class="px-4 py-2 bg-navy-950 border-t border-navy-800/80 flex items-center justify-between text-xs text-gray-400">
+                <div class="flex items-center space-x-3">
+                    <span><kbd class="bg-navy-800 px-1.5 py-0.5 rounded text-gray-300">↑↓</kbd> Navigate</span>
+                    <span><kbd class="bg-navy-800 px-1.5 py-0.5 rounded text-gray-300">↵</kbd> Select</span>
+                </div>
+                <span>NEXUS Command Center v4.8</span>
+            </div>
         </div>
-        <button type="submit" class="btn-primary" aria-label="Add task">
-          <span>Add Task</span>
-          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </button>
-      </form>
-    </section>
+    </div>
 
-    <section class="card list-card">
-      <div class="toolbar" role="toolbar" aria-label="Task filters and actions">
-        <div class="filter-group" role="tablist" aria-label="Task filters">
-          <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
-          <button type="button" class="filter-btn" data-filter="active" role="tab" aria-selected="false">Active</button>
-          <button type="button" class="filter-btn" data-filter="completed" role="tab" aria-selected="false">Completed</button>
-        </div>
-        <div class="action-group">
-          <span id="task-counter" class="task-counter" aria-live="polite">0 tasks left</span>
-          <button type="button" id="clear-completed" class="btn-subtle" title="Clear completed tasks">Clear completed</button>
-        </div>
-      </div>
+    <!-- NOTIFICATION DRAWER -->
+    <div id="notification-drawer" class="fixed inset-y-0 right-0 z-50 w-96 bg-navy-900 border-l border-navy-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Dynamically rendered notification drawer contents -->
+    </div>
 
-      <div class="list-wrapper">
-        <ul id="todo-list" class="todo-list" aria-label="Task list">
-          <!-- Dynamically populated tasks will appear here -->
-        </ul>
-        
-        <div id="empty-state" class="empty-state hidden">
-          <div class="empty-icon-wrapper">
-            <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line></svg>
-          </div>
-          <h3>No tasks found</h3>
-          <p>Get started by adding a new task above.</p>
-        </div>
-      </div>
-    </section>
+    <!-- GLOBAL MODAL ROOT -->
+    <div id="modal-root" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
+        <!-- Dynamic dialogs, forms, invoices, and confirmation modals -->
+    </div>
 
-    <footer class="app-footer">
-      <p>Arix Coder Professional Task Suite &bull; Secured Local Persistence</p>
-    </footer>
-  </main>
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-3 pointer-events-none">
+        <!-- Toast items added dynamically -->
+    </div>
 
-  <script src="app.js"></script>
+    <!-- Core App Scripts (Modular Frontend Architecture) -->
+    <script src="app.js"></script>
 </body>
 </html>

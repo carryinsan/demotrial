@@ -1,0 +1,21 @@
+{
+  "name": "nexus-enterprise-os",
+  "version": "1.0.0",
+  "description": "NEXUS — Enterprise Intelligence & Operations Platform",
+  "main": "api/index.js",
+  "scripts": {
+    "start": "node api/index.js",
+    "dev": "node api/index.js",
+    "build": "echo 'No build step required for vanilla single-page architecture'"
+  },
+  "keywords": [
+    "enterprise",
+    "saas",
+    "erp",
+    "crm",
+    "business-intelligence"
+  ],
+  "author": "Arix Coder",
+  "license": "MIT",
+  "dependencies": {}
+}
