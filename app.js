@@ -252,6 +252,10 @@
     const store = new Store();
     window.NexusStore = store; // Expose for debugging
 
+    document.addEventListener('DOMContentLoaded', () => {
+        renderApp();
+    });
+
     // ==========================================
     // 2. RBAC PERMISSION ENGINE
     // ==========================================

@@ -1,11 +1,13 @@
 /**
- * NEXUS ENTERPRISE OS — Serverless API Endpoint (api/index.js)
- * Provides comprehensive JSON REST endpoints, data seed persistence,
- * workflow automation evaluation, and secure CORS/JSON response handling.
+ * NEXUS ENTERPRISE OS — Complete Unified Server (api/index.js)
+ * Serves the full HTML frontend application, static assets, 
+ * GET /api/status, GET /state, and POST /action state mutations.
  */
 
 const http = require('http');
 const url = require('url');
+const fs = require('fs');
+const path = require('path');
 
 // In-Memory Enterprise Database Store for Serverless execution
 const db = {
@@ -106,8 +108,34 @@ function parseBody(req) {
   });
 }
 
-// Serverless HTTP Handler
-module.exports = async function handler(req, res) {
+// MIME types lookup
+const MIME_TYPES = {
+  '.html': 'text/html; charset=UTF-8',
+  '.js': 'application/javascript; charset=UTF-8',
+  '.css': 'text/css; charset=UTF-8',
+  '.json': 'application/json; charset=UTF-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon'
+};
+
+function serveStaticFile(filePath, res) {
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('404 Not Found');
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': contentType });
+    res.end(data);
+  });
+}
+
+// Serverless / Standalone HTTP Handler
+const handler = async (req, res) => {
   // CORS Headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
@@ -120,17 +148,17 @@ module.exports = async function handler(req, res) {
   }
 
   const parsedUrl = url.parse(req.url, true);
-  let pathname = parsedUrl.pathname;
-  if (pathname && pathname.startsWith('/api')) {
-    pathname = pathname.replace(/^\/api/, '');
-  }
-  if (pathname === '') {
-    pathname = '/';
-  }
+  const pathname = parsedUrl.pathname;
 
   try {
-    // GET /state — Fetch full application state for client store initialization
-    if (req.method === 'GET' && (pathname === '/' || pathname === '/state')) {
+    // 1. API Endpoints
+    if (pathname === '/api/status') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ status: 'online', version: '1.0.0' }));
+      return;
+    }
+
+    if (pathname === '/api/state' || pathname === '/state') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
@@ -141,8 +169,12 @@ module.exports = async function handler(req, res) {
       return;
     }
 
-    // POST /action — Handle generic state mutations and automation triggers from frontend
-    if (req.method === 'POST' && (pathname === '/action' || pathname === '/mutate')) {
+    if (pathname === '/api/action' || pathname === '/api/mutate' || pathname === '/action' || pathname === '/mutate') {
+      if (req.method !== 'POST') {
+        res.writeHead(405, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Method Not Allowed' }));
+        return;
+      }
       const payload = await parseBody(req);
       const { action, module, data } = payload;
 
@@ -152,14 +184,14 @@ module.exports = async function handler(req, res) {
         return;
       }
 
-      // Record audit log entry
+      // Process basic mutations
       db.auditLogs.unshift({
-        id: 'AUD-' + Math.floor(1000 + Math.random() * 9000),
+        id: `AUD-${Date.now().toString().slice(-4)}`,
         timestamp: new Date().toISOString(),
         user: 'victoria@nexusos.internal',
-        action: action.toUpperCase(),
-        module: module || 'General',
-        details: `Executed action ${action} on module ${module || 'General'}`
+        action: action,
+        module: module || 'System',
+        details: `Executed action ${action} successfully.`
       });
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -171,12 +203,58 @@ module.exports = async function handler(req, res) {
       return;
     }
 
-    // Fallback 404 for unknown API routes
-    res.writeHead(404, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ success: false, error: `API endpoint not found: ${pathname}` }));
+    // Generic /api/* handler fallback
+    if (pathname.startsWith('/api/')) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'API endpoint not found' }));
+      return;
+    }
+
+    // 2. Static Assets & HTML Frontend Routing
+    // Determine file to serve
+    let filePath = '';
+    if (pathname === '/' || pathname === '/index.html') {
+      // Check priority: root index.html or public/index.html
+      if (fs.existsSync(path.join(process.cwd(), 'index.html'))) {
+        filePath = path.join(process.cwd(), 'index.html');
+      } else {
+        filePath = path.join(process.cwd(), 'public', 'index.html');
+      }
+    } else {
+      // Clean leading slash for relative lookup
+      const cleanPath = pathname.replace(/^\/+/, '');
+      const candidate1 = path.join(process.cwd(), cleanPath);
+      const candidate2 = path.join(process.cwd(), 'public', cleanPath);
+
+      if (fs.existsSync(candidate1) && fs.statSync(candidate1).isFile()) {
+        filePath = candidate1;
+      } else if (fs.existsSync(candidate2) && fs.statSync(candidate2).isFile()) {
+        filePath = candidate2;
+      } else {
+        // SPA Fallback: serve index.html for any client-side route
+        if (fs.existsSync(path.join(process.cwd(), 'index.html'))) {
+          filePath = path.join(process.cwd(), 'index.html');
+        } else {
+          filePath = path.join(process.cwd(), 'public', 'index.html');
+        }
+      }
+    }
+
+    serveStaticFile(filePath, res);
 
   } catch (err) {
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: false, error: err.message || 'Internal Server Error' }));
   }
 };
+
+// If run directly via node api/index.js, start HTTP server on port 3000 (or PORT env)
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  const server = http.createServer(handler);
+  server.listen(PORT, () => {
+    console.log(`NEXUS Enterprise OS server listening on port ${PORT}`);
+  });
+}
+
+module.exports = handler;

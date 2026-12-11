@@ -1,15 +1,27 @@
 {
-  "name": "after-applying-the-edits-the-vercel-succ-changed",
+  "name": "everything-go-successful-but-when-i-open-changed",
   "version": "1.0.0",
-  "description": "after applying the edits the vercel successfully deployed but the main landing page shows This page doesn’t exist\nIt may have been moved, removed, or never existed.\n\n404 NOT_FOUND\n\nbom1::rk5jj-1796970",
+  "description": "everything go successful but when i open the main page it says NEXUS Enterprise OS\nPlatform online and fully operational. and nothing else",
   "files": [
     {
-      "path": "api/index.js",
-      "bytes": 11159
+      "path": "app.js",
+      "bytes": 29641
     },
     {
-      "path": "vercel.json",
-      "bytes": 193
+      "path": "index.html",
+      "bytes": 4805
+    },
+    {
+      "path": "api/index.js",
+      "bytes": 13678
+    },
+    {
+      "path": "public/index.html",
+      "bytes": 4799
+    },
+    {
+      "path": "public/app.js",
+      "bytes": 5768
     }
   ]
 }
