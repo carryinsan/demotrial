@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS — Enterprise Intelligence & Operations Platform</title>
+    <!-- Tailwind CSS CDN with custom config and typography/forms plugins -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#030712',
+                            900: '#0b0f19',
+                            850: '#111827',
+                            800: '#1f2937',
+                            750: '#374151',
+                            700: '#4b5563'
+                        },
+                        electric: {
+                            DEFAULT: '#3b82f6',
+                            hover: '#2563eb',
+                            light: '#60a5fa'
+                        },
+                        violet: {
+                            DEFAULT: '#8b5cf6',
+                            hover: '#7c3aed'
+                        },
+                        cyan: {
+                            DEFAULT: '#06b6d4',
+                            hover: '#0891b2'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons & Inter Font & Chart.js -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-navy-950 text-gray-100 font-sans antialiased selection:bg-electric/30 selection:text-electric-light overflow-hidden">
+
+    <!-- APP ROOT CONTAINER -->
+    <div id="app-root" class="flex h-screen w-screen overflow-hidden bg-navy-950">
+        <!-- Rendered via JS application router & component state -->
+    </div>
+
+    <!-- COMMAND PALETTE MODAL -->
+    <div id="command-palette-modal" class="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/70 backdrop-blur-sm hidden">
+        <div class="bg-navy-900 border border-navy-700/60 rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden transform transition-all">
+            <div class="flex items-center px-4 py-3 border-b border-navy-800">
+                <i data-lucide="search" class="w-5 h-5 text-gray-400 mr-3"></i>
+                <input type="text" id="command-input" placeholder="Type a command, jump to module, or search records (e.g. 'Go to CRM', 'New Invoice')..." class="w-full bg-transparent text-gray-100 placeholder-gray-500 text-sm focus:outline-none">
+                <span class="text-xs font-mono bg-navy-800 px-2 py-1 rounded text-gray-400 border border-navy-700">ESC</span>
+            </div>
+            <div id="command-results" class="max-h-96 overflow-y-auto p-2 space-y-1">
+                <!-- Dynamically populated command options -->
+            </div>
+            <div class="px-4 py-2 bg-navy-950 border-t border-navy-800/80 flex items-center justify-between text-xs text-gray-400">
+                <div class="flex items-center space-x-3">
+                    <span><kbd class="bg-navy-800 px-1.5 py-0.5 rounded text-gray-300">↑↓</kbd> Navigate</span>
+                    <span><kbd class="bg-navy-800 px-1.5 py-0.5 rounded text-gray-300">↵</kbd> Select</span>
+                </div>
+                <span>NEXUS Command Center v4.8</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION DRAWER -->
+    <div id="notification-drawer" class="fixed inset-y-0 right-0 z-50 w-96 bg-navy-900 border-l border-navy-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Dynamically rendered notification drawer contents -->
+    </div>
+
+    <!-- GLOBAL MODAL ROOT -->
+    <div id="modal-root" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
+        <!-- Dynamic dialogs, forms, invoices, and confirmation modals -->
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-3 pointer-events-none">
+        <!-- Toast items added dynamically -->
+    </div>
+
+    <!-- Core App Scripts (Modular Frontend Architecture) -->
+    <script src="app.js"></script>
+</body>
+</html>

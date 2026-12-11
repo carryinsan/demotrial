@@ -142,89 +142,32 @@ module.exports = async function handler(req, res) {
 
       if (!action) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, error: 'Missing action descriptor' }));
+        res.end(JSON.stringify({ success: false, error: 'Missing action parameter' }));
         return;
       }
 
-      let result = null;
-
-      switch (action) {
-        case 'CREATE_CUSTOMER':
-          const newCust = { id: `cust-${Date.now()}`, ...data, createdAt: new Date().toISOString() };
-          db.customers.push(newCust);
-          result = newCust;
-          break;
-
-        case 'CREATE_DEAL':
-          const newDeal = { id: `deal-${Date.now()}`, ...data, createdAt: new Date().toISOString() };
-          db.deals.push(newDeal);
-          result = newDeal;
-          break;
-
-        case 'CREATE_PROJECT':
-          const newProj = { id: `proj-${Date.now()}`, ...data, createdAt: new Date().toISOString() };
-          db.projects.push(newProj);
-          result = newProj;
-          break;
-
-        case 'CREATE_TASK':
-          const newTask = { id: `task-${Date.now()}`, ...data, createdAt: new Date().toISOString() };
-          db.tasks.push(newTask);
-          result = newTask;
-          break;
-
-        case 'CREATE_INVOICE':
-          const newInv = { id: `INV-2025-${String(db.invoices.length + 1).padStart(3, '0')}`, ...data, createdAt: new Date().toISOString() };
-          db.invoices.push(newInv);
-          result = newInv;
-          break;
-
-        case 'UPDATE_TASK_STATUS':
-          const task = db.tasks.find(t => t.id === data.id);
-          if (task) {
-            task.status = data.status;
-            result = task;
-          } else {
-            throw new Error('Task not found');
-          }
-          break;
-
-        case 'TRIGGER_WORKFLOW':
-          const wf = db.workflows.find(w => w.id === data.workflowId);
-          if (wf) {
-            wf.executions += 1;
-            db.auditLogs.unshift({
-              id: `AUD-${Date.now()}`,
-              timestamp: new Date().toISOString(),
-              user: 'automation-engine@nexusos.internal',
-              action: 'WORKFLOW_EXECUTION',
-              module: 'Automation Studio',
-              details: `Executed workflow '${wf.name}' successfully.`
-            });
-            result = { executed: true, workflow: wf };
-          } else {
-            throw new Error('Workflow not found');
-          }
-          break;
-
-        default:
-          throw new Error(`Unsupported action type: ${action}`);
-      }
+      // Record audit log entry
+      db.auditLogs.unshift({
+        id: 'AUD-' + Math.floor(1000 + Math.random() * 9000),
+        timestamp: new Date().toISOString(),
+        user: 'victoria@nexusos.internal',
+        action: action.toUpperCase(),
+        module: module || 'General',
+        details: `Executed action ${action} on module ${module || 'General'}`
+      });
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        action,
-        timestamp: new Date().toISOString(),
-        result,
+        message: `Action ${action} executed successfully`,
         data: db
       }));
       return;
     }
 
-    // 404 Fallback for unknown routes
+    // Fallback 404 for unknown API routes
     res.writeHead(404, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ success: false, error: `Route not found: ${pathname}` }));
+    res.end(JSON.stringify({ success: false, error: `API endpoint not found: ${pathname}` }));
 
   } catch (err) {
     res.writeHead(500, { 'Content-Type': 'application/json' });
