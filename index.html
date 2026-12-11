@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS — Enterprise Intelligence & Operations Platform</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#090d16',
+                            800: '#0f172a',
+                            700: '#1e293b',
+                            600: '#334155',
+                            500: '#475569'
+                        },
+                        nexus: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            accent: '#6366f1',
+                            cyan: '#06b6d4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for interactive analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom scrollbars & enterprise polish */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .glass-panel { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .light .glass-panel { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 0, 0, 0.08); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-dark-900 text-slate-100 font-sans antialiased h-screen overflow-hidden flex flex-col selection:bg-nexus-500 selection:text-white">
+
+    <!-- TOP HEADER / COMMAND BAR -->
+    <header class="h-16 border-b border-slate-800 bg-dark-800/90 backdrop-blur px-4 flex items-center justify-between shrink-0 z-30">
+        <div class="flex items-center space-x-4">
+            <button id="sidebar-toggle" class="text-slate-400 hover:text-white transition p-2 rounded-lg hover:bg-slate-700/50" title="Toggle Sidebar">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-nexus-600 to-nexus-cyan flex items-center justify-center shadow-lg shadow-blue-500/20 text-white font-bold text-lg">N</div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-wider uppercase text-white flex items-center space-x-2">
+                        <span>NEXUS</span>
+                        <span class="text-[10px] bg-nexus-600/30 text-nexus-400 border border-nexus-500/30 px-1.5 py-0.5 rounded font-mono">ENTERPRISE OS</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">One intelligence layer. Every business operation.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Command Palette Trigger -->
+        <div class="flex-1 max-w-xl mx-6 hidden md:block">
+            <button id="command-trigger" class="w-full bg-dark-900/80 border border-slate-700/80 hover:border-slate-600 text-slate-400 text-xs px-3 py-2 rounded-lg flex items-center justify-between transition group shadow-inner">
+                <span class="flex items-center space-x-2">
+                    <i class="fa-solid fa-magnifying-glass text-slate-500 group-hover:text-nexus-400 transition"></i>
+                    <span>Search anything across modules, customers, tasks... (Press <kbd class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 text-slate-300 font-mono">Ctrl+K</kbd>)</span>
+                </span>
+                <span class="bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded text-[10px] font-mono border border-slate-700">⌘K</span>
+            </button>
+        </div>
+
+        <!-- Top Right Actions & Profile -->
+        <div class="flex items-center space-x-3">
+            <!-- Global Date Filter Dropdown -->
+            <div class="relative hidden lg:block">
+                <select id="global-date-filter" class="bg-dark-900 border border-slate-700 text-xs text-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:border-nexus-500">
+                    <option value="this_month">This Month (Oct 2023)</option>
+                    <option value="last_quarter">Last Quarter (Q3)</option>
+                    <option value="year_to_date">Year to Date (2023)</option>
+                    <option value="all_time">All Time Enterprise</option>
+                </select>
+            </div>
+
+            <!-- Role Selector (RBAC Demo Switcher) -->
+            <div class="relative">
+                <select id="active-role-selector" class="bg-nexus-600/20 border border-nexus-500/40 text-xs text-nexus-300 font-medium rounded-lg px-2.5 py-1.5 focus:outline-none hover:bg-nexus-600/30 transition cursor-pointer" title="Switch User Role & Permissions">
+                    <option value="super_admin">👑 Super Administrator</option>
+                    <option value="company_admin">🏢 Company Admin</option>
+                    <option value="finance_manager">💰 Finance Manager</option>
+                    <option value="sales_manager">📈 Sales Manager</option>
+                    <option value="project_manager">📊 Project Manager</option>
+                    <option value="hr_manager">👥 HR Manager</option>
+                    <option value="employee">🧑‍💻 Standard Employee</option>
+                </select>
+            </div>
+
+            <!-- Notifications Bell -->
+            <button id="notification-btn" class="relative text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-700/50 transition">
+                <i class="fa-regular fa-bell text-lg"></i>
+                <span id="notification-badge" class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center">3</span>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-700/50 transition" title="Toggle Theme">
+                <i class="fa-solid fa-moon text-lg" id="theme-icon"></i>
+            </button>
+
+            <!-- User Profile Avatar Menu -->
+            <div class="relative">
+                <button id="profile-menu-btn" class="flex items-center space-x-2 p-1.5 rounded-lg hover:bg-slate-700/50 transition">
+                    <img id="current-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces" alt="Avatar" class="w-8 h-8 rounded-full border border-slate-600 object-cover">
+                    <span id="current-user-name" class="text-xs font-medium text-slate-200 hidden xl:inline">Victoria Sterling</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 hidden xl:inline"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP SHELL -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- SIDEBAR NAVIGATION -->
+        <aside id="sidebar" class="w-64 bg-dark-800 border-r border-slate-800 flex flex-col transition-all duration-300 shrink-0 z-20">
+            <div class="p-3 text-[10px] font-semibold text-slate-400 tracking-wider uppercase border-b border-slate-800/80 flex items-center justify-between">
+                <span>Enterprise Modules</span>
+                <span class="text-nexus-400 font-mono">v4.8.2</span>
+            </div>
+
+            <nav id="module-nav" class="flex-1 overflow-y-auto p-3 space-y-1">
+                <!-- Navigation items dynamically rendered or pre-baked -->
+                <button data-module="command_center" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition active">
+                    <i class="fa-solid fa-chart-pie w-5 text-nexus-400"></i>
+                    <span class="flex-1 text-left">Executive Command</span>
+                </button>
+                <button data-module="crm" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-address-book w-5 text-emerald-400"></i>
+                    <span class="flex-1 text-left">CRM & Intelligence</span>
+                </button>
+                <button data-module="projects" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-diagram-project w-5 text-purple-400"></i>
+                    <span class="flex-1 text-left">Project Management</span>
+                </button>
+                <button data-module="finance" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-wallet w-5 text-amber-400"></i>
+                    <span class="flex-1 text-left">Finance & Accounting</span>
+                </button>
+                <button data-module="inventory" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-boxes-stacked w-5 text-cyan-400"></i>
+                    <span class="flex-1 text-left">Inventory & Supply</span>
+                </button>
+                <button data-module="hr" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-users-gear w-5 text-rose-400"></i>
+                    <span class="flex-1 text-left">Human Resources</span>
+                </button>
+                <button data-module="support" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-headset w-5 text-indigo-400"></i>
+                    <span class="flex-1 text-left">Customer Support</span>
+                </button>
+                <button data-module="bi" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-chart-line w-5 text-blue-400"></i>
+                    <span class="flex-1 text-left">Business Intelligence</span>
+                </button>
+                <button data-module="automation" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-bolt w-5 text-yellow-400"></i>
+                    <span class="flex-1 text-left">Automation Studio</span>
+                </button>
+                <button data-module="settings" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-700/50 hover:text-white transition">
+                    <i class="fa-solid fa-gear w-5 text-slate-400"></i>
+                    <span class="flex-1 text-left">Settings & Admin</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer Status -->
+            <div class="p-3 border-t border-slate-800 bg-dark-900/50 flex items-center justify-between text-xs text-slate-400">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="font-mono text-[11px]">System Online</span>
+                </div>
+                <button id="reset-demo-data" class="text-[11px] text-nexus-400 hover:underline">Reset Demo</button>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA CONTAINER -->
+        <main id="main-content-container" class="flex-1 bg-dark-900 overflow-y-auto relative flex flex-col">
+            <!-- Dynamic Module Render Container -->
+            <div id="module-view-container" class="flex-1 p-6 max-w-[1600px] w-full mx-auto">
+                <!-- Rendered dynamically by app.js -->
+            </div>
+        </main>
+    </div>
+
+    <!-- COMMAND PALETTE MODAL -->
+    <div id="command-palette-modal" class="fixed inset-0 bg-dark-900/80 backdrop-blur-sm z-50 hidden flex items-start justify-center pt-20 px-4">
+        <div class="bg-dark-800 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-4 border-b border-slate-700 flex items-center space-x-3">
+                <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                <input id="command-search-input" type="text" placeholder="Type a command or search entities (e.g. 'Create invoice', 'View CRM', 'John Doe')..." class="bg-transparent flex-1 text-sm text-white focus:outline-none placeholder-slate-500">
+                <button id="close-command-palette" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-300 px-2 py-1 rounded">ESC</button>
+            </div>
+            <div id="command-results" class="max-h-96 overflow-y-auto p-2 space-y-1">
+                <!-- Dynamic command suggestions -->
+                <div class="p-2 text-xs font-mono text-slate-500 uppercase tracking-wider px-3">Quick Navigation</div>
+                <button class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-700/50 text-xs text-slate-200 flex items-center justify-between group" onclick="switchModule('command_center')">
+                    <span class="flex items-center space-x-2"><i class="fa-solid fa-chart-pie text-nexus-400 w-5"></i><span>Go to Executive Command Center</span></span>
+                    <span class="text-[10px] text-slate-500 group-hover:text-slate-300">Module</span>
+                </button>
+                <button class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-700/50 text-xs text-slate-200 flex items-center justify-between group" onclick="switchModule('crm')">
+                    <span class="flex items-center space-x-2"><i class="fa-solid fa-address-book text-emerald-400 w-5"></i><span>Go to CRM & Customer Intelligence</span></span>
+                    <span class="text-[10px] text-slate-500 group-hover:text-slate-300">Module</span>
+                </button>
+                <button class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-700/50 text-xs text-slate-200 flex items-center justify-between group" onclick="switchModule('projects')">
+                    <span class="flex items-center space-x-2"><i class="fa-solid fa-diagram-project text-purple-400 w-5"></i><span>Go to Project Management</span></span>
+                    <span class="text-[10px] text-slate-500 group-hover:text-slate-300">Module</span>
+                </button>
+                <button class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-700/50 text-xs text-slate-200 flex items-center justify-between group" onclick="switchModule('finance')">
+                    <span class="flex items-center space-x-2"><i class="fa-solid fa-wallet text-amber-400 w-5"></i><span>Go to Finance & Invoicing</span></span>
+                    <span class="text-[10px] text-slate-500 group-hover:text-slate-300">Module</span>
+                </button>
+            </div>
+            <div class="p-3 bg-dark-900/50 border-t border-slate-700 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>Use <kbd class="bg-slate-800 px-1 rounded text-slate-300 font-mono">↑</kbd> <kbd class="bg-slate-800 px-1 rounded text-slate-300 font-mono">↓</kbd> to navigate</span>
+                <span>Nexus OS Command v4.8</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION SLIDEOUT PANEL -->
+    <div id="notification-panel" class="fixed top-16 right-0 w-96 bg-dark-800 border-l border-b border-slate-700 shadow-2xl z-40 hidden h-[calc(100vh-4rem)] flex flex-col animate-fade-in">
+        <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-white flex items-center space-x-2">
+                <i class="fa-regular fa-bell text-nexus-400"></i>
+                <span>Notifications & Activity</span>
+            </h3>
+            <button id="mark-all-read" class="text-xs text-nexus-400 hover:underline">Mark all read</button>
+        </div>
+        <div id="notification-list" class="flex-1 overflow-y-auto p-3 space-y-3">
+            <!-- Dynamically populated notifications -->
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-3 pointer-events-none"></div>
+
+    <!-- COMPLETE CLIENT APP SCRIPT -->
+    <script>
+        /**
+         * NEXUS ENTERPRISE OS — COMPLETE CLIENT ENGINE
+         * Unified state, mock storage, inter-module reactive business logic, RBAC, and full UI renderers.
+         */
+
+        // --- 1. MOCK DATA STORE & INITIALIZATION ---
+        const DEFAULT_STATE = {
+            activeRole: 'super_admin', // super_admin, company_admin, finance_manager, sales_manager, project_manager, hr_manager, employee
+            activeModule: 'command_center',
+            theme: 'dark',
+            dateFilter: 'this_month',
+            
+            // Financial Metrics
+            metrics: {
+                totalRevenue: 2458900,
+                mrr: 184500,
+                arr: 2214000,
+                netProfit: 842000,
+                opex: 1250000,
+                cac: 340,
+                clv: 14500,
+                conversionRate: 4.8,
+                employeeProductivity: 94.2,
+                projectCompletion: 88.5,
+                outstandingInvoices: 64200,
+                customerRetention: 96.4,
+                businessHealthScore: 92
+            },
+
+            // CRM Data
+            customers: [
+                { id: 'CUST-001', name: 'Acme Corporation', contact: 'Sarah Connor', email: 'sarah@acme.io', segment: 'Enterprise', status: 'Active', ltv: 45000, health: 'High', phone: '+1 (555) 019-2834' },
+                { id: 'CUST-002', name: 'Stark Industries', contact: 'Pepper Potts', email: 'pepper@stark.com', segment: 'Enterprise', status: 'Active', ltv: 120000, health: 'High', phone: '+1 (555) 839-2011' },
+                { id: 'CUST-003', name: 'Globex Corporation', contact: 'Hank Scorpio', email: 'scorpio@globex.org', segment: 'Mid-Market', status: 'Active', ltv: 28000, health: 'Medium', phone: '+1 (555) 492-1022' },
+                { id: 'CUST-004', name: 'Wayne Enterprises', contact: 'Lucius Fox', email: 'lfox@wayne.net', segment: 'Enterprise', status: 'At Risk', ltv: 85000, health: 'Low', phone: '+1 (555) 332-9011' },
+                { id: 'CUST-005', name: 'Initech Solutions', contact: 'Peter Gibbons', email: 'peter@initech.com', segment: 'SMB', status: 'Active', ltv: 12000, health: 'High', phone: '+1 (555) 773-4819' }
+            ],
+
+            deals: [
+                { id: 'DEAL-101', title: 'Global Cloud Migration', customer: 'Acme Corporation', value: 45000, stage: 'proposal', probability: 75, owner: 'Victoria Sterling' },
+                { id: 'DEAL-102', title: 'Mark VII Defense Suite', customer: 'Stark Industries', value: 120000, stage: 'negotiation', probability: 90, owner: 'Tony Stark' },
+                { id: 'DEAL-103', title: 'Lava Lamp Automation', customer: 'Globex Corporation', value: 18000, stage: 'qualified', probability: 50, owner: 'Jim Halpert' },
+                { id: 'DEAL-104', title: 'Batmobile Telemetry', customer: 'Wayne Enterprises', value: 85000, stage: 'closed_won', probability: 100, owner: 'Bruce Wayne' },
+                { id: 'DEAL-105', title: 'TPS Report Analyzer', customer: 'Initech Solutions', value: 12000, stage: 'lead', probability: 20, owner: 'Milton Waddams' }
+            ],
+
+            // Projects & Tasks
+            projects: [
+                { id: 'PROJ-01', name: 'Nexus Core V5 Launch', workspace: 'Engineering', progress: 85, status: 'On Track', deadline: '2023-11-15' },
+                { id: 'PROJ-02', name: 'Enterprise Security Audit', workspace: 'Infosec', progress: 60, status: 'At Risk', deadline: '2023-10-30' },
+                { id: 'PROJ-03', name: 'Q4 Global Marketing Blitz', workspace: 'Marketing', progress: 92, status: 'Completed', deadline: '2023-10-15' }
+            ],
+
+            tasks: [
+                { id: 'TASK-1', title: 'Implement OAuth2 SSO', project: 'Nexus Core V5 Launch', status: 'in_progress', priority: 'High', assignee: 'Alex Mercer', deadline: '2023-10-28' },
+                { id: 'TASK-2', title: 'Penetration Testing API endpoints', project: 'Enterprise Security Audit', status: 'todo', priority: 'Urgent', assignee: 'Sarah Connor', deadline: '2023-10-25' },
+                { id: 'TASK-3', title: 'Prepare Q4 Financial Forecast', project: 'Nexus Core V5 Launch', status: 'completed', priority: 'Medium', assignee: 'Victoria Sterling', deadline: '2023-10-10' },
+                { id: 'TASK-4', title: 'Design Landing Page V2', project: 'Q4 Global Marketing Blitz', status: 'in_progress', priority: 'High', assignee: 'Elena Rostova', deadline: '2023-10-29' }
+            ],
+
+            // Finance & Invoices
+            invoices: [
+                { id: 'INV-2023-001', customer: 'Stark Industries', amount: 45000, status: 'Paid', date: '2023-10-01', due: '2023-10-15' },
+                { id: 'INV-2023-002', customer: 'Acme Corporation', amount: 28400, status: 'Pending', date: '2023-10-05', due: '2023-10-25' },
+                { id: 'INV-2023-003', customer: 'Wayne Enterprises', amount: 15800, status: 'Overdue', date: '2023-09-10', due: '2023-10-01' }
+            ],
+
+            // Inventory
+            inventory: [
+                { sku: 'NEX-SRV-01', name: 'Nexus Enterprise Rack Server 64GB', warehouse: 'US-East-DC1', qty: 42, threshold: 10, unitCost: 3500 },
+                { sku: 'NEX-SEC-02', name: 'Biometric Security Key Fob V2', warehouse: 'EU-Central-WH2', qty: 8, threshold: 15, unitCost: 85 },
+                { sku: 'NEX-NET-03', name: '10G Enterprise Switch 48-Port', warehouse: 'US-West-DC2', qty: 19, threshold: 5, unitCost: 1200 }
+            ],
+
+            // HR Employees
+            employees: [
+                { id: 'EMP-001', name: 'Victoria Sterling', dept: 'Executive', role: 'CEO & Founder', attendance: 'Present', salary: 180000 },
+                { id: 'EMP-002', name: 'Alex Mercer', dept: 'Engineering', role: 'VP of Engineering', attendance: 'Present', salary: 150000 },
+                { id: 'EMP-003', name: 'Elena Rostova', dept: 'Marketing', role: 'Chief Marketing Officer', attendance: 'Remote', salary: 140000 },
+                { id: 'EMP-004', name: 'Marcus Brody', dept: 'Finance', role: 'Senior Controller', attendance: 'Present', salary: 130000 }
+            ],
+
+            // Support Tickets
+            tickets: [
+                { id: 'TICK-901', subject: 'API Rate limit exceeded on US-East cluster', customer: 'Acme Corporation', priority: 'Urgent', status: 'Open', assignee: 'Alex Mercer' },
+                { id: 'TICK-902', subject: 'Billing discrepancy on invoice INV-2023-002', customer: 'Stark Industries', priority: 'Medium', status: 'In Progress', assignee: 'Marcus Brody' }
+            ],
+
+            // Automations
+            automations: [
+                { id: 'AUTO-1', name: 'Overdue Invoice Escalation', trigger: 'Invoice Overdue', condition: 'Amount > $10,000', action: 'Create High-Priority Task & Notify CFO', active: true },
+                { id: 'AUTO-2', name: 'High Value Lead Alert', trigger: 'Deal Created', condition: 'Deal Value > $50,000', action: 'Assign to Sales Manager & Send Slack Alert', active: true }
+            ],
+
+            // Notifications
+            notifications: [
+                { id: 1, title: 'Invoice Overdue', desc: 'Wayne Enterprises invoice INV-2023-003 is 5 days overdue.', time: '10m ago', read: false },
+                { id: 2, title: 'New Deal Won', desc: 'Bruce Wayne closed Batmobile Telemetry ($85,000).', time: '1h ago', read: false },
+                { id: 3, title: 'Server Stock Low', desc: 'Biometric Security Key Fob V2 stock has dropped below 15 units.', time: '3h ago', read: true }
+            ]
+        };
+
+        // Persistent State Management
+        let State = JSON.parse(localStorage.getItem('nexus_state')) || DEFAULT_STATE;
+
+        function saveState() {
+            localStorage.setItem('nexus_state', JSON.stringify(State));
+        }
+
+        function showToast(

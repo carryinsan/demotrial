@@ -1,0 +1,20 @@
+{
+  "name": "nexus-enterprise-os",
+  "version": "1.0.0",
+  "description": "NEXUS — Enterprise Intelligence & Operations Platform",
+  "main": "api/index.js",
+  "scripts": {
+    "start": "node api/index.js",
+    "dev": "node api/index.js",
+    "build": "echo 'No build step required for static frontend & serverless API'"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "private": true
+}

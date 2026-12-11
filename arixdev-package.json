@@ -1,0 +1,27 @@
+{
+  "name": "master-development-prompt-nexus-ente",
+  "version": "1.0.0",
+  "description": "# MASTER DEVELOPMENT PROMPT — NEXUS ENTERPRISE OS\n\n## 1. PROJECT IDENTITY\n\nBuild a production-grade enterprise SaaS application called **NEXUS — Enterprise Intelligence & Operations Platform**.\n\nTagli",
+  "files": [
+    {
+      "path": "app.js",
+      "bytes": 29421
+    },
+    {
+      "path": "index.html",
+      "bytes": 25631
+    },
+    {
+      "path": "styles.css",
+      "bytes": 19097
+    },
+    {
+      "path": "package.json",
+      "bytes": 486
+    },
+    {
+      "path": "api/index.js",
+      "bytes": 13591
+    }
+  ]
+}
