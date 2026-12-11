@@ -1,27 +1,15 @@
 {
-  "name": "11-56-17-316-running-build-in-washington-changed",
+  "name": "after-applying-the-edits-the-vercel-succ-changed",
   "version": "1.0.0",
-  "description": "11:56:17.316 Running build in Washington, D.C., USA (East) – iad1\n11:56:17.317 Build machine configuration: 2 cores, 8 GB\n11:56:17.372 Cloning github.com/carryinsan/demotrial (Branch: main, Commit: 10",
+  "description": "after applying the edits the vercel successfully deployed but the main landing page shows This page doesn’t exist\nIt may have been moved, removed, or never existed.\n\n404 NOT_FOUND\n\nbom1::rk5jj-1796970",
   "files": [
     {
       "path": "api/index.js",
-      "bytes": 11085
+      "bytes": 11159
     },
     {
       "path": "vercel.json",
-      "bytes": 249
-    },
-    {
-      "path": "public/index.html",
-      "bytes": 4804
-    },
-    {
-      "path": "public/styles.css",
-      "bytes": 1227
-    },
-    {
-      "path": "public/app.js",
-      "bytes": 1563
+      "bytes": 193
     }
   ]
 }

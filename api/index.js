@@ -120,11 +120,17 @@ module.exports = async function handler(req, res) {
   }
 
   const parsedUrl = url.parse(req.url, true);
-  const pathname = parsedUrl.pathname.replace(/^\/api/, ''); // Strip /api prefix if present
+  let pathname = parsedUrl.pathname;
+  if (pathname && pathname.startsWith('/api')) {
+    pathname = pathname.replace(/^\/api/, '');
+  }
+  if (pathname === '') {
+    pathname = '/';
+  }
 
   try {
     // GET /state — Fetch full application state for client store initialization
-    if (req.method === 'GET' && (pathname === '/' || pathname === '/state' || pathname === '')) {
+    if (req.method === 'GET' && (pathname === '/' || pathname === '/state')) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
