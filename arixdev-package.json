@@ -1,55 +1,19 @@
 {
-  "name": "master-development-prompt-nexus-ente",
+  "name": "create-to-do-list-app",
   "version": "1.0.0",
-  "description": "# MASTER DEVELOPMENT PROMPT — NEXUS ENTERPRISE OS\n\n## 1. PROJECT IDENTITY\n\nBuild a production-grade enterprise SaaS application called **NEXUS — Enterprise Intelligence & Operations Platform**.\n\nTagli",
+  "description": "create to do list app",
   "files": [
     {
-      "path": "package.json",
-      "bytes": 479
-    },
-    {
-      "path": "vite.config.js",
-      "bytes": 300
-    },
-    {
-      "path": "vercel.json",
-      "bytes": 248
+      "path": "app.js",
+      "bytes": 9177
     },
     {
       "path": "index.html",
-      "bytes": 2279
+      "bytes": 4047
     },
     {
-      "path": "src/store/nexusStore.js",
-      "bytes": 20472
-    },
-    {
-      "path": "src/utils/engine.js",
-      "bytes": 13329
-    },
-    {
-      "path": "src/main.jsx",
-      "bytes": 212
-    },
-    {
-      "path": "src/App.jsx",
-      "bytes": 5201
-    },
-    {
-      "path": "src/components/CommandPalette.jsx",
-      "bytes": 11565
-    },
-    {
-      "path": "src/components/Sidebar.jsx",
-      "bytes": 11790
-    },
-    {
-      "path": "src/components/Header.jsx",
-      "bytes": 15511
-    },
-    {
-      "path": "src/modules/CommandCenter.jsx",
-      "bytes": 25553
+      "path": "styles.css",
+      "bytes": 10187
     }
   ]
 }
