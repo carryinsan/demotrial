@@ -4,24 +4,52 @@
   "description": "# MASTER DEVELOPMENT PROMPT — NEXUS ENTERPRISE OS\n\n## 1. PROJECT IDENTITY\n\nBuild a production-grade enterprise SaaS application called **NEXUS — Enterprise Intelligence & Operations Platform**.\n\nTagli",
   "files": [
     {
-      "path": "app.js",
-      "bytes": 29421
+      "path": "package.json",
+      "bytes": 479
+    },
+    {
+      "path": "vite.config.js",
+      "bytes": 300
+    },
+    {
+      "path": "vercel.json",
+      "bytes": 248
     },
     {
       "path": "index.html",
-      "bytes": 25631
+      "bytes": 2279
     },
     {
-      "path": "styles.css",
-      "bytes": 19097
+      "path": "src/store/nexusStore.js",
+      "bytes": 20472
     },
     {
-      "path": "package.json",
-      "bytes": 486
+      "path": "src/utils/engine.js",
+      "bytes": 13329
     },
     {
-      "path": "api/index.js",
-      "bytes": 13591
+      "path": "src/main.jsx",
+      "bytes": 212
+    },
+    {
+      "path": "src/App.jsx",
+      "bytes": 5201
+    },
+    {
+      "path": "src/components/CommandPalette.jsx",
+      "bytes": 11565
+    },
+    {
+      "path": "src/components/Sidebar.jsx",
+      "bytes": 11790
+    },
+    {
+      "path": "src/components/Header.jsx",
+      "bytes": 15511
+    },
+    {
+      "path": "src/modules/CommandCenter.jsx",
+      "bytes": 25553
     }
   ]
 }
